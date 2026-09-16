@@ -1,4 +1,5 @@
 quickmarks
 outbound-remote.json
+config/wireproxy
 share/*
 !share/*.example

@@ -1,5 +1,5 @@
 # Wireproxy
-if [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/wireproxy/config.conf" ]]; then
+if [[ -d "${XDG_CONFIG_HOME:-$HOME/.config}/wireproxy" ]]; then
 	wp() {
 		case "$1" in
 			"on" | "start") systemctl --user start wireproxy ;;

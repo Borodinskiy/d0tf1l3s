@@ -20,8 +20,8 @@ ROOTS=(
 	"$HOME/programs"
 	"$HOME/programs/win"
 	"$HOME/myfiles/programs"
-	"/portablehub/Programs"
-	"/gamehub/programs"
+	"/media/$USER/portablehub/Programs"
+	"/media/$USER/gamehub/programs"
 )
 
 # Subdirectories in roots with programs
@@ -134,7 +134,13 @@ integrate_appimage() {
 	read -r mount_path < <($app --appimage-mount)
 	# For future background process termination
 	app_pid=$!
-
+	exec="\"$app\" %u"
+	# $app.wrap:
+	#     somewrapperprogram %s
+	# %s replaces by path to appimage from $app var
+	if [ -f "$app.wrap" ]; then
+		exec="$(printf "$(cat "$app.wrap")" "\"$app\"") %u"
+	fi
 	# Copy desktop files and replace Exec= line with path to appimage
 	find "$mount_path" -maxdepth 1 -name "*.desktop" \
 		| while read -r file
@@ -142,8 +148,8 @@ integrate_appimage() {
 		desktopfile="$(realpath "$file")"
 		install --compare -m600 "$desktopfile" "/tmp/desktopfile.desktop"
 		sed -i \
-			-e "/^Exec=/s|=.*$|=\"$app\" %u|" \
-			-e "/^TryExec=/s|=.*$|=$app|" \
+			-e "/^Exec=/s|=.*$|=$exec|" \
+			-e "/^TryExec=/d" \
 			"/tmp/desktopfile.desktop"
 		install --compare -m644 "/tmp/desktopfile.desktop" "$DESKTOPDIR/$(basename "$file")"
 		rm "/tmp/desktopfile.desktop"
@@ -175,7 +181,7 @@ for root in "${ROOTS[@]}"; do
 		echo "\`- $category:"
 
 		for path in "$root/$category"/*; do
-			[ -f "$path" ] && continue
+			[ -d "$path" ] || continue
 			name="$(basename "$path")"
 
 			if [ -f "$path/$RUNSCRIPT" ]; then
@@ -192,7 +198,9 @@ for root in "${ROOTS[@]}"; do
 	for category in "${APPIMAGES[@]}"; do
 		cd "$root/$category" &> /dev/null || continue
 		echo "\`- $category:"
-		for appimage in "$root/$category"/*; do
+		find "$root/$category" -type f -iname "*.appimage" | while read -r appimage; do
+			appimage="$(realpath "$appimage")"
+			[ -f "$appimage" ] || continue
 			echo "  \`- [ ] $(basename "$appimage")"
 			integrate_appimage $appimage
 		done

@@ -58,6 +58,17 @@ musicontinue() {
 	mpv --no-video --playlist="$HOME/songlist.txt"
 }
 
+__ps1_elapsed_timer() {
+	# Trap works on this function, this checks stops it
+	[ "$BASH_COMMAND" == "precmd" ] && return
+	__CMD_START_TIMESTAMP=$SECONDS
+}
+
+configure_elapsed_timer() {
+	export __CMD_START_TIMESTAMP=$SECONDS
+	trap '__ps1_elapsed_timer' DEBUG
+}
+
 configure_prompt() {
 	local nc="\[\e[m\]" # reset color
 	local c="\[\e[0;37m\]" # white accent
@@ -78,10 +89,28 @@ precmd() {
 	else
 		export __NEW_LINE_BEFORE_PROMPT=1
 	fi
-}
-export PROMPT_COMMAND="precmd"
-alias clear="export __NEW_LINE_BEFORE_PROMPT=0 && clear"
 
+	# Print time that last command took to run if it was too long
+	local elapsed=$(( SECONDS - __CMD_START_TIMESTAMP ))
+	if (( elapsed > 60 )); then
+		echo "This Thing Have Taken Too Long"
+	fi
+	if (( elapsed > 10 )); then
+		local mins=$(( elapsed / 60 ))
+		local secs=$(( elapsed % 60 ))
+		printf "(took "
+		if (( mins > 0 )); then
+			printf "%02dm " "$mins"
+		fi
+		printf "%02ds) " "$secs"
+
+	fi
+	__CMD_START_TIMESTAMP=$SECONDS
+}
+export PROMPT_COMMAND='precmd'
+alias clear='export __NEW_LINE_BEFORE_PROMPT=1 && clear'
+
+configure_elapsed_timer
 configure_prompt
 
 source "$HOME_WORKSPACE/config/bashintegrations"

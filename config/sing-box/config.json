@@ -140,27 +140,15 @@
         ],
         "outbound": "out-remote"
       },
-      { // Android apps
-        "package_name": [
-          "app.revanced.android.youtube",
-          "com.google.android.youtube",
-          "org.mozilla.fennec_fdroid",
-          "com.aurora.store",
-          "com.discord"
-        ],
-        "outbound": "out-remote"
-      },
       { // OS processes
         "inbound": "in-tun",
         "process_name": [
           "Discord.exe",
-          ".Discord-wrappe",
-          ".Discord-wrapped",
-          "/app/discord/Discord",
-          "com.discordapp.Discord",
           "Discord",
           "songrec.exe",
           "songrec",
+          "browserproxy.exe",
+          "browserproxy",
           "librewolf.exe",
           "librewolf",
           "telegram.exe",

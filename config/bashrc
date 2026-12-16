@@ -1,6 +1,7 @@
 # Commands below applied only for interactive shells
 [[ $- == *i* ]] || return
 
+# Ignore duplicate history items and items which starts with space
 HISTCONTROL="ignoreboth"
 HISTFILE="${XDG_DATA_HOME:-$HOME/.local/share}/bash_history"
 HISTFILESIZE=1000
@@ -12,7 +13,7 @@ alias e="$EDITOR"
 alias se="sudo $EDITOR"
 
 alias tor='tor -f "$HOME_WORKSPACE/share/torrc"'
-alias wget-stream="yt-dlp --proxy=socks5://127.0.0.1:9051"
+alias wget-stream="yt-dlp --proxy=socks5://127.0.0.1:10808"
 
 # So no configs for this thing
 alias ip="ip --color"

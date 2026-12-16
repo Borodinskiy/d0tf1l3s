@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Fixes for some operations with "*" operand (like /directory/*.exe)
+# Fixes for some operations with "*" operand (like /directory/*.sh)
 shopt -s nullglob
 # Look for unbound variables
 set -u
@@ -45,7 +45,7 @@ check_arguments() {
 			echo "	--allow-root\t\tmanage shortcuts for programs located in root directories"
 			exit 0
 			;;
-		"--clean") rm -f "$DESKTOPDIR/[$RUNSCRIPT] "* ;;
+		"--clean") rm -f "${DESKTOPDIR:?}/[${RUNSCRIPT:?}] "* ;;
 		"--allow-root") ALLOW_ROOT=1; echo "TODO"; exit ;;
 	esac
 }
@@ -94,7 +94,7 @@ create_desktop() {
 			-e "/^Icon=/s|=.*$|=$directory/$icon|" \
 			-e "/^Path=/s|=.*$|=$directory|" \
 			"$TMP/$filename"
-		if [ -z "$(grep 'Path=' "$TMP/$filename")"]; then
+		if [ -z "$(grep 'Path=' "$TMP/$filename")" ]; then
 			echo "Path=$directory" >> "$TMP/$filename"
 		fi
 		install --compare -m644 "$TMP/$filename" "$DESKTOPDIR/[$executable] $(basename "$file")"
@@ -137,7 +137,7 @@ integrate_appimage() {
 	exec="\"$app\" %u"
 	# $app.wrap:
 	#     somewrapperprogram %s
-	# %s replaces by path to appimage from $app var
+	# %s replaces by path to appimage from $app variable
 	if [ -f "$app.wrap" ]; then
 		exec="$(printf "$(cat "$app.wrap")" "\"$app\"") %u"
 	fi
@@ -146,13 +146,13 @@ integrate_appimage() {
 		| while read -r file
 	do
 		desktopfile="$(realpath "$file")"
-		install --compare -m600 "$desktopfile" "/tmp/desktopfile.desktop"
+		install --compare -m600 "$desktopfile" "$TMP/desktopfile.desktop"
 		sed -i \
 			-e "/^Exec=/s|=.*$|=$exec|" \
 			-e "/^TryExec=/d" \
-			"/tmp/desktopfile.desktop"
-		install --compare -m644 "/tmp/desktopfile.desktop" "$DESKTOPDIR/$(basename "$file")"
-		rm "/tmp/desktopfile.desktop"
+			"$TMP/desktopfile.desktop"
+		install --compare -m644 "$TMP/desktopfile.desktop" "$DESKTOPDIR/$(basename "$file")"
+		rm "$TMP/desktopfile.desktop"
 	done
 
 	# Find icon (svg have priority)
@@ -181,7 +181,7 @@ for root in "${ROOTS[@]}"; do
 		echo "\`- $category:"
 
 		for path in "$root/$category"/*; do
-			[ -d "$path" ] || continue
+			[ -f "$path" ] && continue
 			name="$(basename "$path")"
 
 			if [ -f "$path/$RUNSCRIPT" ]; then

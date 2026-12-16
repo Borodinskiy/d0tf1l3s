@@ -16,6 +16,8 @@ LINK_CONFIGS=(
 	"MangoHud"
 	"chromium-flags.conf"
 	"code-flags.conf"
+	"emacs/init.el"
+	"emacs/custom.el"
 	"firejail"
 	"foot"
 	"fuzzel"

@@ -13,7 +13,7 @@
  '(show-trailing-whitespace t)
  '(tab-width 4)
  '(whitespace-style
-   '(face trailing lines-tail missing-newline-at-eof empty
+   '(face trailing lines-char missing-newline-at-eof empty
 		  space-after-tab space-before-tab tab-mark)))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.

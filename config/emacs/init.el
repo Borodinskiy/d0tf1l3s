@@ -16,6 +16,7 @@
 
 (global-set-key (kbd "C-,") 'duplicate-line)
 
+(require 'package)
 (add-to-list 'package-archives
 			 '("melpa" . "https://melpa.org/packages/") t)
 

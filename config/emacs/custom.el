@@ -9,6 +9,7 @@
 	 default "gruber-darker"))
  '(global-whitespace-mode t)
  '(inhibit-startup-screen t)
+ '(make-backup-files nil)
  '(package-selected-packages nil)
  '(show-trailing-whitespace t)
  '(tab-width 4)
